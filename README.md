@@ -1,109 +1,51 @@
-# Legalize CL
+# legalize-cl
 
-### Legislación chilena consolidada en Markdown, versionada con Git.
+Legislación de Chile en formato Markdown, versionada como repositorio git.
 
-Cada ley es un fichero. Cada reforma es un commit.
+Cada ley es un archivo; cada reforma es un commit con la fecha real de publicación oficial. El `git log` de cada ley te muestra su historia completa — cuándo se sancionó, qué artículos se modificaron y por qué norma.
 
-**Fuente oficial:** [Biblioteca del Congreso Nacional (BCN)](https://www.bcn.cl/leychile/) — Ley Chile
+El repositorio recoge la legislación consolidada de Chile publicada por BCN — Ley Chile, con cada norma como archivo Markdown y cada reforma como un commit de git fechado en la fecha oficial de publicación en el Diario Oficial. El alcance del fetcher se centra en leyes, decretos con fuerza de ley, decretos leyes, decretos supremos, decretos, tratados internacionales, leyes orgánicas constitucionales y leyes de quórum calificado; se excluyen explícitamente resoluciones y ordenanzas.
 
-Forma parte del proyecto [Legalize](https://github.com/legalize-dev/legalize) · [legalize.dev](https://legalize.dev)
+## Qué contiene
 
-> **Fase inicial** — Este repositorio está en desarrollo activo. La estructura de los ficheros, el historial de commits y el contenido pueden cambiar significativamente, incluyendo regeneraciones completas.
+- **Ley** (`CL-XXXXXX.md`) — `cl/CL-242302.md`, `cl/CL-1138479.md`
+- **Código** (`CL-XXXXXX.md`) — `cl/CL-6374.md`
+- **Decreto con Fuerza de Ley** (`CL-XXXXXX.md`)
+- **Decreto Ley** (`CL-XXXXXX.md`)
+- **Decreto / Decreto Supremo** (`CL-XXXXXX.md`) — `cl/CL-258831.md`
+- **Tratado Internacional** (`CL-XXXXXX.md`)
+- **Ley Orgánica Constitucional** (`CL-XXXXXX.md`)
+- **Ley de Quórum Calificado** (`CL-XXXXXX.md`)
 
-## Inicio rápido
+## Fuente de los datos
 
-```bash
-# Clonar la legislación chilena
-git clone https://github.com/legalize-dev/legalize-cl.git
+- **Biblioteca del Congreso Nacional de Chile (BCN) — Ley Chile**
+  - Portal: https://www.bcn.cl/leychile/
+  - Texto XML por norma: https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma={id}
+  - Búsqueda/exportación CSV: https://nuevo.leychile.cl/servicios/Consulta/script/exportarBSimpleMetas
+  - Datos abiertos enlazados: https://datos.bcn.cl/es/
 
-# Leer la Constitución Política de la República de Chile
-less cl/CL-242302.md
+## Identificador y nombres de archivo
 
-# Buscar en el Código Tributario
-grep -A 5 "Artículo 1" cl/CL-6374.md
+El identificador de cada norma es `CL-{idNorma}`, donde `idNorma` es el identificador interno de BCN para la norma (no el número de ley). El archivo se nombra `cl/CL-{idNorma}.md`.
 
-# Ver el historial de modificaciones de una ley
-git log --oneline -- cl/CL-1138479.md
+## Descubrimiento y límites de cobertura
 
-# Leer el Código del Trabajo
-less cl/CL-207436.md
-```
+El endpoint de búsqueda simple de BCN (`exportarBSimpleMetas`) limita silenciosamente cada consulta a unas ~1.600 filas e ignora la paginación, por lo que el descubrimiento combina dos fases: (A) iteración por número de ley (`idLey` 1…~22.000) vía `Navegar/get_norma_json` para resolver el catálogo completo de leyes, y (B) paginación por tipo de norma para el resto de rangos. En consecuencia, las leyes tienen cobertura prácticamente completa, mientras que los demás tipos (decretos, decretos leyes, DFL, decretos supremos, tratados, etc.) están limitados a las ~1.600 normas más recientes por tipo.
 
-## Estructura
+## Contenido omitido
 
-```
-cl/
-  CL-242302.md     — Constitución Política de la República de Chile (DS 100/2005)
-  CL-6374.md       — Código Tributario (DL 830/1974)
-  CL-172986.md     — Código Civil (DFL 1/2000)
-  CL-207436.md     — Código del Trabajo (DFL 1/2003)
-  CL-1138479.md    — Ley 21.180 — Transformación Digital del Estado
-  CL-1222281.md    — Ley 21.808 — Subsidio Unificado de Empleo
-  ...
-```
+Los adjuntos binarios incrustados (JPEG/PDF en base64 dentro del texto) se descartan y se contabilizan en `extra`. Las imágenes no se incluyen.
 
-La estructura del fichero es **plana** — un solo directorio por país, sin subdirectorios por rango. El identificador `CL-{idNorma}` corresponde al ID interno de la BCN. El tipo de norma está en el frontmatter YAML de cada fichero:
+## Otros países
 
-| Rank (frontmatter) | Tipo |
-|---|---|
-| `constitucion` | Constitución Política |
-| `ley_organica_constitucional` | Ley Orgánica Constitucional |
-| `ley_quorum_calificado` | Ley de Quórum Calificado |
-| `ley` | Ley ordinaria |
-| `decreto_con_fuerza_de_ley` | Decreto con Fuerza de Ley (DFL) |
-| `decreto_ley` | Decreto Ley (DL) |
-| `decreto_supremo` | Decreto Supremo (DS) |
-| `decreto` | Decreto |
-| `tratado` | Tratado Internacional |
-| `resolucion` | Resolución |
+Este repositorio es parte del proyecto **Legalize**, que mantiene legislación de múltiples países como repos git. Ver https://legalize.dev para el catálogo completo.
 
-## Formato
+## Apoyar
 
-Cada fichero es Markdown con frontmatter YAML:
-
-```yaml
----
-title: "FIJA EL TEXTO REFUNDIDO, COORDINADO Y SISTEMATIZADO DE LA CONSTITUCION POLITICA DE LA REPUBLICA DE CHILE"
-identifier: "CL-242302"
-country: "cl"
-rank: "constitucion"
-publication_date: "2005-09-22"
-last_updated: "2025-10-07"
-status: "in_force"
-source: "https://www.bcn.cl/leychile/navegar?idNorma=242302"
-department: "MINISTERIO SECRETARÍA GENERAL DE LA PRESIDENCIA"
-bcn_schema_version: "1.0"
-is_treaty: "no"
-promulgation_date: "2005-09-17"
-official_type: "Decreto"
-official_number: "100"
-gazette: "Diario Oficial"
-gazette_issue_number: "38268"
-parts_repealed: "1"
-transitory_parts: "55"
----
-```
-
-El cuerpo del Markdown contiene **únicamente el texto legal** consolidado (libros, títulos, capítulos, párrafos, artículos, anexos y firmantes). Las anotaciones marginales del Diario Oficial (referencias a leyes que reforman cada artículo) **no son parte del texto legal** y se excluyen del cuerpo del fichero.
-
-Las imágenes y figuras embebidas en formato JPEG (esquemas, tablas escaneadas) se reemplazan por la marca `[imagen omitida]` y se contabilizan en el campo `images_dropped` del frontmatter.
-
-Los tipos de commit son: `[bootstrap]` (publicación original), `[reforma]` (modificación), `[nueva]` (norma nueva), `[derogacion]` (derogación) y `[correccion]` (corrección de errata).
-
-## Fuente
-
-Los datos provienen de la API pública XML de [Ley Chile](https://www.leychile.cl/), el sistema de información jurídica de la **Biblioteca del Congreso Nacional de Chile (BCN)**, certificada ISO 9001. El endpoint primario es:
-
-```
-GET https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma={id}
-```
-
-La BCN publica el contenido bajo una **licencia abierta**: el contenido de la legislación es de dominio público y la BCN proporciona acceso libre y gratuito a través de su API.
+Legalize es libre y abierto. Si este trabajo te resulta útil, puedes ayudar a sostener su alojamiento y desarrollo: [Apoya este proyecto](https://buymeacoffee.com/legalizedev).
 
 ## Licencia
 
-[MIT](LICENSE) — el contenido de las normas es de dominio público; el código del pipeline es MIT.
-
----
-
-Generado por el pipeline [legalize-pipeline](https://github.com/legalize-dev/legalize-pipeline).
+- **Código del pipeline**: MIT (https://github.com/legalize-dev/legalize-pipeline)
+- **Datos**: Dominio público (publicaciones oficiales del Estado)
